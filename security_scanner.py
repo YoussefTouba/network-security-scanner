@@ -182,13 +182,12 @@ def scan_ports(hostname: str, timeout: float = 1.5):
     results = {}
     for port, service in COMMON_PORTS.items():
         try:
-            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            sock.settimeout(timeout)
-            result = sock.connect_ex((hostname, port))
-            sock.close()
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                sock.settimeout(timeout)
+                result = sock.connect_ex((hostname, port))
             results[port] = {"service": service, "open": result == 0}
-        except Exception:
-            results[port] = {"service": service, "open": None}
+        except OSError:
+            results[port] = {"service": service, "open": False}
         # Tiny delay to be polite
         time.sleep(0.05)
     return results
